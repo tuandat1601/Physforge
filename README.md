@@ -1,81 +1,95 @@
-# PhysForge — Modular Sandbox Contraption Physics Addon for Godot 4
+# PhysForge — Modular Sandbox Contraption Physics & Director Addon for Godot 4
 
-**PhysForge** là Godot 4.4+ addon xây dựng hệ thống lắp ráp máy móc vật lý kiểu **Besiege / Trailmakers / Scrap Mechanic**:
-- **Build Mode ↔ Simulate Mode:** Lắp ghép block theo grid `1×1×1m`, chuyển sang chạy vật lý chỉ bằng 1 phím (`Space`), và tự động **Reset** về đúng blueprint ban đầu.
-- **Breakable Structural Joints (`PFBreakableJoint`):** Khớp nối chịu lực tự đo độ giãn, độ xoắn và xung lực va chạm — quá tải hoặc trúng nổ sẽ **gãy rời thật** (hoạt động tốt trên cả **Jolt Physics** và **GodotPhysics3D**).
-- **7 loại Block tích hợp sẵn:**
-  1. `core` — Command Core (tâm cỗ máy, không thể phá)
-  2. `wood_frame` — Khung gỗ nhẹ
-  3. `iron_block` — Khối sắt nặng (làm đầu đục phá thành / đối trọng)
-  4. `motor_wheel` — Bánh xe motor dùng `HingeJoint3D` thật (lái `WASD` kiểu tank-steer)
-  5. `thruster` — Tên lửa đẩy phản lực (`Shift`)
-  6. `decoupler` — Chốt tách khớp nối (`X`)
-  7. `explosive` — Bom nổ theo lực va chạm hoặc kích hoạt tay (`E`), phá nát cả khớp nối cỗ máy lẫn tường thành
-- **Blueprint Save / Load:** Lưu và nạp bản thiết kế máy dạng JSON (`F5` / `F9`).
-- **Sẵn sàng thay model Blender (`.glb`):** Mọi block đều có collider thu gọn `0.94m` và trường `custom_scene` để gắn model 3D tự làm mà không phải sửa code vật lý.
+[English](README.md) | [Tiếng Việt](README.vi.md)
+
+**PhysForge** is a reusable **Godot 4.4+ (Jolt Physics)** addon for building **Besiege / Trailmakers-style modular contraption games** AND **real-time physics film/Shorts studios** (16:9 YouTube & 9:16 Reels/TikTok via Godot Movie Maker).
 
 ---
 
-## Cách chạy ngay trong Godot 4.4+
+## Key Features
 
-1. Mở **Godot 4.4+** → chọn **Import** → trỏ tới file `project.godot` trong thư mục `physforge/`.
-2. Nhấn **F5** (Play) để mở màn `demo/sandbox_scene.tscn`.
-3. Xe công thành mẫu (**Starter Siege Rover**) đã được dựng sẵn trước mặt bức tường đá phá hủy được:
-   - Nhấn **`Space`** để bắt đầu **Simulate**.
-   - Dùng **`W / A / S / D`** để lái, giữ **`Shift`** bật tên lửa đẩy lao thẳng vào tường, nhấn **`X`** thả bom phía trước hoặc **`E`** kích nổ!
-   - Nhấn **`Space`** lần nữa để **Reset** lại cả xe và tường thành về Build Mode.
+### 1. Modular Contraption & Destruction Physics (`addons/physforge/core/` & `blocks/`)
+- **Build Mode ↔ Simulate Mode:** Snap blocks on a `1×1×1m` grid (`Space` to toggle), auto-weld adjacent blocks with breakable joints, and **instant Reset** to the pre-simulation blueprint.
+- **Breakable Structural Joints (`PFBreakableJoint`):** Monitors anchor separation, twist angle, impact impulse, and blast stress — snaps cleanly on both **Jolt Physics** and **GodotPhysics3D**.
+- **7 Built-in Contraption Blocks:**
+  1. `core` — Command Core (indestructible, front headlight `-Z` & rear taillight `+Z`)
+  2. `wood_frame` — Lightweight structural timber frame
+  3. `iron_block` — Heavy reinforced metal ballast / battering ram
+  4. `motor_wheel` — Motorized `HingeJoint3D` wheel (`WASD` tank-steer)
+  5. `thruster` — Directional rocket booster (`Shift`)
+  6. `decoupler` — Mechanical joint release (`X`)
+  7. `explosive` — Impact or manual bomb (`E`) that shatters nearby contraption & structure joints
+- **JSON Blueprint Save / Load:** Save and reload contraptions (`F5` / `F9`).
+- **Blender `.glb` Ready:** Every `PFBlockDefinition` supports `custom_scene` with `0.94m` shrunk colliders to prevent neighbor friction/jitter.
+
+### 2. Inspector-Friendly Director & Cinema Module (`addons/physforge/director/`)
+- **Preset-Driven Multi-Camera (`PFCameraShot` + `PFCameraRig`):** Single-camera rig supporting *Chase Action*, *Low Wall Impact*, *Rover Hood POV*, and *Hero Orbit* with `CUT`/`BLEND` transitions, handheld micro-drift, DOF bokeh, and impact camera shake (`C` to cycle).
+- **Live `@tool` Lighting Presets (`PFLightingPreset` + `PFLightingRig`):** Preview and tweak *Studio Daylight*, *Golden Hour*, *Dramatic Siege*, and *Night Action* live in the Godot Editor Inspector (`L` to cycle).
+- **Auto & Manual Slow-Motion (`PFTimeController`):** Automatically triggers slow-mo on explosions/shatters (or hold `Tab`) and guarantees safe `Engine.time_scale = 1.0` recovery on reset/exit.
+- **Object-Pooled Debris VFX (`PFCinemaVFX`):** Pre-allocated `GPUParticles3D` pool for smooth 60fps brick/wood shattering.
+- **Aspect Ratio Framing Overlay (`PFAspectOverlay`):** Toggle `16:9 Full`, `9:16 Shorts`, and `2.39:1 Cinema` framing guides (`V`), automatically hidden during Godot Movie Maker recording.
 
 ---
 
-## Điều khiển trong Demo
+## Quick Start (Godot 4.4+)
 
-| Chế độ | Phím | Chức năng |
+1. Clone this repository and import `project.godot` in **Godot 4.4+**.
+2. Press **F5** to launch `demo/sandbox_scene.tscn`.
+3. A **Starter Siege Rover** is pre-built facing a destructible stone wall:
+   - Press **`Space`** to enter **Simulate Mode**.
+   - Drive with **`W / A / S / D`**, hold **`Shift`** for rocket boost, press **`X`** to detach the front bomb, or **`E`** to detonate!
+   - Press **`C`** (Camera Shot), **`L`** (Lighting Mood), **`V`** (9:16 Shorts Frame), or hold **`Tab`** (Slow-Mo).
+   - Press **`Space`** again to **Reset** both the rover and the wall.
+
+---
+
+## Controls
+
+| Mode | Input | Action |
 |---|---|---|
-| **Chung** | `Space` | Chuyển đổi Build Mode ↔ Simulate Mode (tự Reset) |
-| **Chung** | `F5` / `F9` | Lưu / Tải Blueprint JSON (`user://physforge_blueprint.json`) |
-| **Build** | `Chuột trái` | Đặt block lên mặt block đang trỏ |
-| **Build** | `Q` / `Chuột giữa` | Xóa block đang trỏ (trừ Core) |
-| **Build** | `R` | Xoay block sắp đặt 90° quanh trục Y |
-| **Build** | `1` – `6` | Chọn loại block |
-| **Build** | `Giữ Chuột phải` / `Cuộn` | Xoay camera quanh máy / Zoom |
-| **Simulate** | `W / A / S / D` | Lái bánh xe motor (tiến/lùi/rẽ trái/rẽ phải) |
-| **Simulate** | `Shift` | Kích hoạt Thruster (tên lửa đẩy) |
-| **Simulate** | `X` | Tách chốt Decoupler |
-| **Simulate** | `E` | Kích nổ Bomb |
+| **Global** | `Space` | Toggle Build Mode ↔ Simulate Mode (auto-resets) |
+| **Global** | `F5` / `F9` | Save / Load Blueprint JSON |
+| **Build** | `Left Click` | Place selected block on hovered face |
+| **Build** | `Q` / `Middle Click` | Delete hovered block (except Core) |
+| **Build** | `R` | Rotate placement 90° around Y |
+| **Build** | `1` – `6` | Select block type |
+| **Build** | `Right Drag` / `Scroll` | Orbit camera / Zoom |
+| **Simulate** | `W / A / S / D` | Drive & tank-steer motorized wheels |
+| **Simulate** | `Shift` | Fire rocket thrusters |
+| **Simulate** | `X` | Trigger decouplers |
+| **Simulate** | `E` | Detonate explosives |
+| **Director** | `C` / `L` / `V` / `Tab` | Cycle Camera Shot / Lighting / Aspect Guide / Hold Slow-Mo |
 
 ---
 
-## Cấu trúc thư mục
+## Exporting 60fps Video (Godot Movie Maker)
 
-```text
-physforge/
-├── project.godot                        # Cấu hình Jolt Physics + Input + Plugin
-├── addons/physforge/
-│   ├── plugin.cfg / plugin.gd           # Godot EditorPlugin đăng ký node tùy chỉnh
-│   ├── core/
-│   │   ├── block_definition.gd          # PFBlockDefinition (Resource dữ liệu block)
-│   │   ├── block_registry.gd            # PFBlockRegistry (danh mục block + custom block)
-│   │   ├── contraption_block.gd         # PFContraptionBlock (RigidBody3D cơ sở)
-│   │   ├── breakable_joint.gd           # PFBreakableJoint (Generic6DOFJoint3D tự gãy)
-│   │   └── contraption_assembly.gd      # PFContraptionAssembly (Build/Simulate/JSON)
-│   └── blocks/
-│       ├── pf_block_core.gd
-│       ├── pf_block_frame.gd
-│       ├── pf_block_wheel.gd
-│       ├── pf_block_thruster.gd
-│       ├── pf_block_decoupler.gd
-│       └── pf_block_explosive.gd
-└── demo/
-    ├── sandbox_scene.tscn               # Màn chơi sandbox hoàn chỉnh
-    ├── sandbox_builder.gd               # Camera orbit/follow + raycast đặt/xóa block
-    ├── destructible_wall.gd             # Tường đá phá hủy được dùng PFBreakableJoint
-    └── sandbox_hud.gd                   # UI chọn block, thông số, Save/Load
+HUD and framing overlays hide automatically when running in Movie Maker mode:
+
+```bash
+# 16:9 YouTube (1920x1080 @ 60fps)
+godot --path . --resolution 1920x1080 --write-movie output_16x9.avi --fixed-fps 60
+
+# 9:16 Shorts / Reels / TikTok (1080x1920 @ 60fps)
+godot --path . --resolution 1080x1920 --write-movie output_9x16.avi --fixed-fps 60
 ```
 
 ---
 
-## Cách thay Model 3D từ Blender (`.glb`)
+## Verification & Quality Gates
 
-1. Model trong Blender theo kích thước chuẩn **1×1×1 mét**, **Origin (Pivot) tại tâm `(0, 0, 0)`**, hướng mặt trước là **`-Z`**.
-2. Export file `.glb` vào thư mục `assets/blocks/` trong Godot.
-3. Gán `PackedScene` của model đó vào `PFBlockDefinition.custom_scene` (qua `PFBlockRegistry` hoặc tạo file `.tres` từ `PFBlockDefinition`). PhysForge sẽ tự hiển thị model của bạn bên trong `VisualRoot` mà vẫn giữ nguyên toàn bộ collider chuẩn `0.94m` và logic vật lý.
+- **Layer 1 (Static checks — no Godot required):**
+  ```bash
+  python3 tools/verify_project.py
+  ```
+- **Layer 2 (Quantitative Physics Suite in Godot):** Open `tests/verification_scene.tscn` and press **F6** to run automated assertions (`T1`–`T9`: blueprint round-trip, joint creation, forward/reverse/steering vectors, explosion wall shattering, reset determinism, Director shots/lighting, and slow-mo safety).
+
+---
+
+## Documentation
+- [AGENTS.md](AGENTS.md) — AI / Developer context map
+- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) — Module boundaries & coordinate conventions
+- [docs/CODING_STANDARDS.md](docs/CODING_STANDARDS.md) — Naming & reusability rules
+- [docs/PHYSICS_GOTCHAS.md](docs/PHYSICS_GOTCHAS.md) — Godot 4.4 + Jolt Physics pitfalls
+- [docs/DIRECTOR_GUIDE.md](docs/DIRECTOR_GUIDE.md) — Game integration & Inspector editing guide
+- [docs/VERIFICATION_SPEC.md](docs/VERIFICATION_SPEC.md) — 3-layer verification spec
