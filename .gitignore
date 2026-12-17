@@ -1,0 +1,15 @@
+# Godot 4+ specific ignores
+.godot/
+*.translation
+
+# Imported / generated media & movie maker outputs
+*.avi
+*.mp4
+*.mov
+*.png.import
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+*.swp
+*~

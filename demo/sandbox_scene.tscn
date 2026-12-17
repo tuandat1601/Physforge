@@ -1,0 +1,100 @@
+[gd_scene load_steps=15 format=3]
+
+[ext_resource type="Script" path="res://addons/physforge/core/contraption_assembly.gd" id="1_assembly"]
+[ext_resource type="Script" path="res://demo/sandbox_builder.gd" id="2_builder"]
+[ext_resource type="Script" path="res://demo/destructible_wall.gd" id="3_wall"]
+[ext_resource type="Script" path="res://demo/sandbox_hud.gd" id="4_hud"]
+[ext_resource type="Script" path="res://addons/physforge/director/pf_director.gd" id="5_director"]
+
+[sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_sky"]
+sky_top_color = Color(0.24, 0.48, 0.78, 1)
+sky_horizon_color = Color(0.72, 0.82, 0.92, 1)
+ground_bottom_color = Color(0.2, 0.22, 0.24, 1)
+ground_horizon_color = Color(0.55, 0.6, 0.65, 1)
+
+[sub_resource type="Sky" id="Sky_env"]
+sky_material = SubResource("ProceduralSkyMaterial_sky")
+
+[sub_resource type="Environment" id="Environment_main"]
+background_mode = 2
+sky = SubResource("Sky_env")
+ambient_light_source = 3
+tonemap_mode = 2
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ground"]
+albedo_color = Color(0.32, 0.42, 0.28, 1)
+roughness = 0.92
+
+[sub_resource type="BoxMesh" id="BoxMesh_ground"]
+size = Vector3(160, 1, 160)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_ground"]
+size = Vector3(160, 1, 160)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ramp"]
+albedo_color = Color(0.58, 0.46, 0.32, 1)
+roughness = 0.85
+
+[sub_resource type="BoxMesh" id="BoxMesh_ramp"]
+size = Vector3(8, 0.6, 10)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_ramp"]
+size = Vector3(8, 0.6, 10)
+
+[node name="SandboxScene" type="Node3D"]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_main")
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.866025, -0.353553, 0.353553, 0, 0.707107, 0.707107, -0.5, -0.612372, 0.612372, 12, 24, 12)
+shadow_enabled = true
+
+[node name="Ground" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Ground"]
+material_override = SubResource("StandardMaterial3D_ground")
+mesh = SubResource("BoxMesh_ground")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Ground"]
+shape = SubResource("BoxShape3D_ground")
+
+[node name="JumpRamp" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.965926, 0.258819, 0, -0.258819, 0.965926, 14, 0.6, -12)
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="JumpRamp"]
+material_override = SubResource("StandardMaterial3D_ramp")
+mesh = SubResource("BoxMesh_ramp")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="JumpRamp"]
+shape = SubResource("BoxShape3D_ramp")
+
+[node name="ContraptionAssembly" type="Node3D" parent="."]
+script = ExtResource("1_assembly")
+grid_size = 1.0
+spawn_elevation = 1.6
+
+[node name="DestructibleWall" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -18)
+script = ExtResource("3_wall")
+columns = 8
+rows = 5
+
+[node name="PFDirector" type="Node3D" parent="."]
+script = ExtResource("5_director")
+assembly_path = NodePath("../ContraptionAssembly")
+world_environment_path = NodePath("../WorldEnvironment")
+sun_light_path = NodePath("../DirectionalLight3D")
+
+[node name="SandboxBuilder" type="Node3D" parent="."]
+script = ExtResource("2_builder")
+assembly_path = NodePath("../ContraptionAssembly")
+wall_path = NodePath("../DestructibleWall")
+director_path = NodePath("../PFDirector")
+
+[node name="SandboxHUD" type="CanvasLayer" parent="."]
+script = ExtResource("4_hud")
+assembly_path = NodePath("../ContraptionAssembly")
+builder_path = NodePath("../SandboxBuilder")
+director_path = NodePath("../PFDirector")
