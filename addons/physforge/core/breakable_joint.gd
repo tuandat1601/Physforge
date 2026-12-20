@@ -21,6 +21,7 @@ var _initial_rel_quat: Quaternion = Quaternion.IDENTITY
 var _accumulated_blast_stress: float = 0.0
 var _elapsed: float = 0.0
 var _is_broken: bool = false
+var _was_strained: bool = false
 
 
 func _ready() -> void:
@@ -81,6 +82,12 @@ func _physics_process(delta: float) -> void:
 	if body_a_ref.freeze or body_b_ref.freeze:
 		return
 
+	# Skip expensive math while both connected bodies are asleep and unstressed
+	if body_a_ref.sleeping and body_b_ref.sleeping and _accumulated_blast_stress <= 0.0:
+		if _was_strained:
+			_clear_strain_visuals()
+		return
+
 	_elapsed += delta
 	if _elapsed < grace_period_sec:
 		return
@@ -102,15 +109,26 @@ func _physics_process(delta: float) -> void:
 	# Decay temporary blast stress slightly if it didn't break immediately
 	_accumulated_blast_stress = maxf(0.0, _accumulated_blast_stress - delta * 2.5)
 
-	# Visual feedback on PFContraptionBlock if strained
+	# Visual feedback on PFContraptionBlock if strained (and cleanly reset when strain subsides)
 	if stress_ratio > 0.35:
+		_was_strained = true
 		if body_a_ref is PFContraptionBlock:
 			(body_a_ref as PFContraptionBlock).set_stress_visual(stress_ratio)
 		if body_b_ref is PFContraptionBlock:
 			(body_b_ref as PFContraptionBlock).set_stress_visual(stress_ratio)
+	elif _was_strained:
+		_clear_strain_visuals()
 
 	if stress_ratio >= 1.0:
 		break_joint()
+
+
+func _clear_strain_visuals() -> void:
+	_was_strained = false
+	if is_instance_valid(body_a_ref) and body_a_ref is PFContraptionBlock:
+		(body_a_ref as PFContraptionBlock).set_stress_visual(0.0)
+	if is_instance_valid(body_b_ref) and body_b_ref is PFContraptionBlock:
+		(body_b_ref as PFContraptionBlock).set_stress_visual(0.0)
 
 
 func get_current_world_anchor() -> Vector3:

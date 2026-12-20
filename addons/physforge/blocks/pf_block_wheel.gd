@@ -145,8 +145,9 @@ func on_simulation_physics(_delta: float) -> void:
 	if not is_instance_valid(_hinge) or not is_instance_valid(_tire_body):
 		return
 
-	var drive := Input.get_axis("pf_backward", "pf_forward")
-	var steer := Input.get_axis("pf_left", "pf_right")
+	var bus := get_control_bus()
+	var drive := bus.get_drive()
+	var steer := bus.get_steer()
 
 	# Tank steering:
 	# - W (drive=+1): both sides forward (-Z)

@@ -10,11 +10,14 @@ signal lighting_changed(index: int, preset: PFLightingPreset)
 @export var world_environment_path: NodePath
 @export var sun_light_path: NodePath
 @export var presets: Array[PFLightingPreset] = []
+var _active_preset_index: int = 0
 @export var active_preset_index: int = 0:
+	get:
+		return _active_preset_index
 	set(value):
-		active_preset_index = value
+		_active_preset_index = value
 		if is_inside_tree():
-			apply_preset(active_preset_index)
+			apply_preset(_active_preset_index)
 
 var _world_env: WorldEnvironment = null
 var _sun_light: DirectionalLight3D = null
@@ -121,8 +124,8 @@ func apply_preset(index: int) -> void:
 	if presets.is_empty():
 		return
 
-	active_preset_index = posmod(index, presets.size())
-	var p := presets[active_preset_index]
+	_active_preset_index = posmod(index, presets.size())
+	var p := presets[_active_preset_index]
 
 	if _sun_light != null:
 		_sun_light.rotation_degrees = p.sun_rotation_deg
@@ -150,7 +153,7 @@ func apply_preset(index: int) -> void:
 			sky_mat.ground_bottom_color = p.ground_bottom_color
 			sky_mat.ground_horizon_color = p.ground_horizon_color
 
-	lighting_changed.emit(active_preset_index, p)
+	lighting_changed.emit(_active_preset_index, p)
 
 
 func cycle_preset() -> void:

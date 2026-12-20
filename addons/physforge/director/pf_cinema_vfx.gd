@@ -41,7 +41,7 @@ func _build_pool() -> void:
 		emitter.name = "DebrisEmitter_%d" % i
 		emitter.one_shot = true
 		emitter.explosiveness = 0.92
-		emitter.amount = 18
+		emitter.amount = 24
 		emitter.lifetime = 0.85
 		emitter.emitting = false
 		emitter.process_material = mat
@@ -57,6 +57,6 @@ func spawn_debris_burst(world_pos: Vector3, intensity: float = 1.0) -> void:
 	_cursor = (_cursor + 1) % _pool.size()
 
 	emitter.global_position = world_pos
-	emitter.amount = clampi(int(14.0 * intensity), 8, 36)
+	emitter.amount_ratio = clampf(intensity, 0.35, 1.0)
 	emitter.restart()
 	emitter.emitting = true

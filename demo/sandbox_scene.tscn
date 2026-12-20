@@ -1,10 +1,12 @@
-[gd_scene load_steps=15 format=3]
+[gd_scene load_steps=17 format=3]
 
 [ext_resource type="Script" path="res://addons/physforge/core/contraption_assembly.gd" id="1_assembly"]
 [ext_resource type="Script" path="res://demo/sandbox_builder.gd" id="2_builder"]
 [ext_resource type="Script" path="res://demo/destructible_wall.gd" id="3_wall"]
 [ext_resource type="Script" path="res://demo/sandbox_hud.gd" id="4_hud"]
 [ext_resource type="Script" path="res://addons/physforge/director/pf_director.gd" id="5_director"]
+[ext_resource type="Script" path="res://addons/physforge/scenery/pf_scenery_watchtower.gd" id="6_tower"]
+[ext_resource type="Script" path="res://addons/physforge/scenery/pf_scenery_barrel.gd" id="7_barrel"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_sky"]
 sky_top_color = Color(0.24, 0.48, 0.78, 1)
@@ -80,6 +82,23 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -18)
 script = ExtResource("3_wall")
 columns = 8
 rows = 5
+
+[node name="Watchtower" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11, 0, -20)
+script = ExtResource("6_tower")
+floors = 3
+
+[node name="Barrel_1" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.5, 0, -16.2)
+script = ExtResource("7_barrel")
+
+[node name="Barrel_2" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.2, 0, -17.5)
+script = ExtResource("7_barrel")
+
+[node name="Barrel_3" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.0, 0, -18.8)
+script = ExtResource("7_barrel")
 
 [node name="PFDirector" type="Node3D" parent="."]
 script = ExtResource("5_director")

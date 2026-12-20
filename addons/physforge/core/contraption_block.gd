@@ -19,6 +19,17 @@ var _visual_root: Node3D = null
 var _primary_mesh: MeshInstance3D = null
 var _base_material: StandardMaterial3D = null
 var _current_stress: float = 0.0
+var _fallback_control_bus: PFControlBus = null
+
+
+func get_control_bus() -> PFControlBus:
+	if is_instance_valid(assembly) and "control_bus" in assembly:
+		var bus: PFControlBus = assembly.control_bus
+		if bus != null:
+			return bus
+	if _fallback_control_bus == null:
+		_fallback_control_bus = PFControlBus.new()
+	return _fallback_control_bus
 
 
 func setup_from_definition(def: PFBlockDefinition) -> void:

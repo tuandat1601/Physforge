@@ -20,11 +20,13 @@ physforge/
 │   └── VERIFICATION_SPEC.md         # Tiêu chuẩn kiểm chứng & ma trận test
 ├── addons/physforge/                # === PHẦN ADDON TÁI SỬ DỤNG ĐỘC LẬP ===
 │   ├── plugin.cfg / plugin.gd       # Đăng ký custom node trong Godot Editor
-│   ├── core/                        # Lõi lắp ráp, khớp nối tự gãy, blueprint
+│   ├── core/                        # Lõi lắp ráp, khớp nối tự gãy, blueprint, input bus
 │   │   ├── block_definition.gd      # PFBlockDefinition (Resource cấu hình block)
 │   │   ├── block_registry.gd        # PFBlockRegistry (kho block + API đăng ký custom)
+│   │   ├── control_bus.gd           # PFControlBus (tách Input khỏi Block cho Replay/AI/Test)
+│   │   ├── explosion_utility.gd     # PFExplosionUtility (logic nổ + chain barrel + flash VFX dùng chung)
 │   │   ├── contraption_block.gd     # PFContraptionBlock (RigidBody3D cơ sở)
-│   │   ├── breakable_joint.gd       # PFBreakableJoint (Generic6DOFJoint3D tự gãy)
+│   │   ├── breakable_joint.gd       # PFBreakableJoint (Generic6DOFJoint3D tự gãy, sleep-skip)
 │   │   └── contraption_assembly.gd  # PFContraptionAssembly (Build / Simulate / JSON)
 │   ├── blocks/                      # Các block chức năng kế thừa PFContraptionBlock
 │   │   ├── pf_block_core.gd         # Tâm cỗ máy (đèn pha -Z, đèn hậu +Z)
@@ -32,9 +34,13 @@ physforge/
 │   │   ├── pf_block_wheel.gd        # Bánh xe motor HingeJoint3D (WASD)
 │   │   ├── pf_block_thruster.gd     # Tên lửa phản lực (Shift)
 │   │   ├── pf_block_decoupler.gd    # Chốt tách khớp (X)
-│   │   └── pf_block_explosive.gd    # Bom nổ theo va chạm / phím E
-│   ├── director/                    # [Giai đoạn kế tiếp] Multi-Cam, Slow-Mo, Shake, VFX
-│   └── scenery/                     # [Giai đoạn kế tiếp] Prefab công trình phá hủy được
+│   │   ├── pf_block_explosive.gd    # Bom nổ theo va chạm / phím E
+│   │   ├── pf_block_cannon.gd       # Đại bác bắn đạn có giật lùi (F)
+│   │   ├── pf_block_piston.gd       # Piston đẩy thủy lực (G)
+│   │   ├── pf_block_hinge.gd        # Bản lề xoay Servo / tay đập (J/K)
+│   │   └── pf_block_seat.gd         # Ghế lái + Ragdoll .glb (PhysicalBoneSimulator3D) & Dummy fallback
+│   ├── director/                    # Multi-Cam, Lighting, Slow-Mo, VFX, AudioRig, InputRecorder, Aspect 9:16
+│   └── scenery/                     # Prefab công trình phá hủy được (Wall, Watchtower, Barrel)
 ├── demo/                            # === MÀN CHƠI MẪU (KHÔNG IMPORT NGƯỢC VÀO ADDON) ===
 │   ├── sandbox_scene.tscn           # Scene chạy chính
 │   ├── sandbox_builder.gd           # Điều khiển đặt/xóa block & camera

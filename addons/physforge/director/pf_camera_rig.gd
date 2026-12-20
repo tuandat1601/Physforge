@@ -257,20 +257,27 @@ func _process(delta: float) -> void:
 			_current_look = _current_look.lerp(desired_look, clampf(unscaled_delta * shot.look_smooth, 0.0, 1.0))
 			_current_fov = lerpf(_current_fov, desired_fov, clampf(unscaled_delta * 6.0, 0.0, 1.0))
 
-	# Procedural handheld micro-drift + impact trauma shake
+	# Procedural handheld micro-drift + impact trauma shake (strictly separated)
 	var shake_power := _trauma * _trauma * shake_mult
-	var drift_offset := Vector3(
-		sin(_noise_time * 1.7) * 0.14 + sin(_noise_time * 23.0) * max_shake_offset * shake_power,
-		cos(_noise_time * 1.3) * 0.10 + cos(_noise_time * 29.0) * max_shake_offset * shake_power,
+	var handheld_offset := Vector3(
+		sin(_noise_time * 1.7) * 0.14,
+		cos(_noise_time * 1.3) * 0.10,
 		sin(_noise_time * 1.1) * 0.08
-	) * (handheld if shake_power < 0.01 else 1.0)
+	) * handheld
+	var shake_offset := Vector3(
+		sin(_noise_time * 23.0) * max_shake_offset,
+		cos(_noise_time * 29.0) * max_shake_offset,
+		0.0
+	) * shake_power
 
-	var final_pos := _current_pos + drift_offset
+	var final_pos := _current_pos + handheld_offset + shake_offset
 	if final_pos.distance_squared_to(_current_look) < 0.01:
 		final_pos += Vector3(0.0, 0.5, 1.0)
 
 	camera.global_position = final_pos
-	camera.look_at(_current_look, Vector3.UP)
+	var look_dir := (_current_look - final_pos).normalized()
+	var up_vec := Vector3.FORWARD if absf(look_dir.dot(Vector3.UP)) > 0.99 else Vector3.UP
+	camera.look_at(_current_look, up_vec)
 	if shake_power > 0.001:
 		var roll_rad := deg_to_rad(sin(_noise_time * 31.0) * max_shake_roll_deg * shake_power)
 		camera.rotate_object_local(Vector3.BACK, roll_rad)

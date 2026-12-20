@@ -44,3 +44,29 @@
 - Khi giảm `Engine.time_scale` xuống `0.2`, `physics_ticks_per_second` vẫn giữ 60 nhưng mỗi frame vật lý mô phỏng ít thời gian hơn nên chuyển động siêu mượt.
 - **Lưu ý:** Phải reset `Engine.time_scale = 1.0` ngay khi bấm Reset hoặc thoát scene; nếu quên sẽ làm toàn bộ menu/editor sau đó bị chậm.
 - Khi dùng **Godot Movie Maker**, luôn chạy kèm `--fixed-fps 60` để vật lý xác định (deterministic) và không phụ thuộc tốc độ máy.
+
+---
+
+## 7. Va chạm ma (Ghost Collision) khi `queue_free()` rồi `start_simulation()` trong cùng 1 frame
+- **Hiện tượng:** Khi bấm `Rec [F6]` hoặc `Replay [F7]` lúc đang ở Simulate Mode, nếu gọi `stop_simulation_and_reset()` (gọi `queue_free()` cho block/tường cũ) rồi gọi ngay `start_simulation()` trong cùng frame, các body cũ vẫn nằm trong PhysicsServer đến hết frame và đè lên body mới → xe bị giật hoặc Replay mất tính xác định.
+- **Cách xử lý chuẩn:**
+  1. Trước khi `queue_free()` bất kỳ `RigidBody3D` nào trong `clear_all()` / `_clear_pieces()`, luôn set `collision_layer = 0`, `collision_mask = 0`, `freeze = true`.
+  2. Trong `PFDirector._restart_simulation_cleanly()`, luôn dùng `assembly.call_deferred("start_simulation")` để Jolt chỉ bật physics sau khi node cũ đã dọn xong.
+
+---
+
+## 8. Đệ quy vô hạn `Stack overflow (1024)` trong Setter `@export` của Godot 4
+- **Hiện tượng:** Viết `@export var active_preset_index: int = 0: set(v): active_preset_index = v; apply_preset(v)` trong khi `apply_preset()` lại gán ngược `active_preset_index = posmod(...)`. Trong Godot 4, gán trực tiếp vào chính property bên trong class **vẫn kích hoạt setter** → đệ quy vô hạn.
+- **Cách xử lý chuẩn:** Luôn dùng biến lót riêng `_active_preset_index` với cặp `get`/`set`, và bên trong `apply_preset()` chỉ gán vào `_active_preset_index`.
+
+---
+
+## 9. Subclass `PFContraptionBlock` mất node con khi user gắn `custom_scene` (`.glb`)
+- **Hiện tượng:** `PFContraptionBlock._build_geometry()` chỉ gọi `_build_procedural_visual()` khi `definition.custom_scene == null`. Nếu subclass (như `PFBlockSeat`) tạo node chức năng (`_driver_mount`) bên trong `_build_procedural_visual()`, thì khi user thay model `.glb` riêng, node chức năng sẽ bị `null`.
+- **Cách xử lý chuẩn:** Mọi node chức năng bắt buộc (mount point, raycast, emitter) phải được tạo trong `_build_geometry()` sau `super._build_geometry()`, không nhét vào `_build_procedural_visual()`.
+
+---
+
+## 10. Lỗi `Camera3D.look_at()` khi hướng nhìn song song `Vector3.UP`
+- **Hiện tượng:** Khi xe lộn nhào ở góc `MOUNTED_POV` hoặc camera nhìn thẳng đứng từ trên xuống, `camera.look_at(target, Vector3.UP)` báo lỗi runtime vì vector nhìn trùng với up-vector.
+- **Cách xử lý chuẩn:** Kiểm tra `var up_vec := Vector3.FORWARD if absf(look_dir.dot(Vector3.UP)) > 0.99 else Vector3.UP` trước khi gọi `look_at()`.

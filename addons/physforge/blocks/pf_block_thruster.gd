@@ -50,10 +50,12 @@ func _build_procedural_visual(parent: Node3D) -> void:
 func on_simulation_stop() -> void:
 	if _flame_mesh != null:
 		_flame_mesh.visible = false
+	if is_inside_tree():
+		get_tree().call_group("pf_directors", "notify_thruster_active", global_position, false)
 
 
 func on_simulation_physics(delta: float) -> void:
-	var firing := Input.is_action_pressed("pf_thrust")
+	var firing := get_control_bus().is_thrusting()
 	if _flame_mesh != null:
 		_flame_mesh.visible = firing
 		if firing:
@@ -65,3 +67,5 @@ func on_simulation_physics(delta: float) -> void:
 		# Push along local -Z
 		var force_dir := -global_basis.z
 		apply_central_force(force_dir * thrust_force)
+		if is_inside_tree():
+			get_tree().call_group("pf_directors", "notify_thruster_active", global_position, true)

@@ -10,6 +10,10 @@ const BlockWheelScript = preload("res://addons/physforge/blocks/pf_block_wheel.g
 const BlockThrusterScript = preload("res://addons/physforge/blocks/pf_block_thruster.gd")
 const BlockDecouplerScript = preload("res://addons/physforge/blocks/pf_block_decoupler.gd")
 const BlockExplosiveScript = preload("res://addons/physforge/blocks/pf_block_explosive.gd")
+const BlockCannonScript = preload("res://addons/physforge/blocks/pf_block_cannon.gd")
+const BlockPistonScript = preload("res://addons/physforge/blocks/pf_block_piston.gd")
+const BlockHingeScript = preload("res://addons/physforge/blocks/pf_block_hinge.gd")
+const BlockSeatScript = preload("res://addons/physforge/blocks/pf_block_seat.gd")
 
 var _definitions: Dictionary = {}
 var _order: Array[String] = []
@@ -118,6 +122,62 @@ func _register_defaults() -> void:
 	bomb.color = Color(0.82, 0.16, 0.16)
 	bomb.block_script = BlockExplosiveScript
 	register_block(bomb)
+
+	# 8. Siege Cannon
+	var cannon := PFBlockDefinition.new()
+	cannon.id = "cannon"
+	cannon.display_name = "Cannon"
+	cannon.category = "Weapon"
+	cannon.description = "Fires heavy iron cannonballs forward with recoil (Press F)."
+	cannon.mass = 3.6
+	cannon.break_distance = 0.22
+	cannon.break_angle_rad = 0.38
+	cannon.break_impulse = 40.0
+	cannon.color = Color(0.24, 0.26, 0.30)
+	cannon.block_script = BlockCannonScript
+	register_block(cannon)
+
+	# 9. Hydraulic Piston
+	var piston := PFBlockDefinition.new()
+	piston.id = "piston"
+	piston.display_name = "Piston"
+	piston.category = "Mechanical"
+	piston.description = "Hydraulic ram that extends forward while holding G."
+	piston.mass = 2.4
+	piston.break_distance = 0.22
+	piston.break_angle_rad = 0.38
+	piston.break_impulse = 36.0
+	piston.color = Color(0.28, 0.52, 0.68)
+	piston.block_script = BlockPistonScript
+	register_block(piston)
+
+	# 10. Servo Hinge Arm
+	var hinge := PFBlockDefinition.new()
+	hinge.id = "servo_hinge"
+	hinge.display_name = "Servo Arm"
+	hinge.category = "Mechanical"
+	hinge.description = "Motorized smashing/catapult arm (Hold J / K to swing)."
+	hinge.mass = 2.5
+	hinge.break_distance = 0.22
+	hinge.break_angle_rad = 0.38
+	hinge.break_impulse = 36.0
+	hinge.color = Color(0.45, 0.36, 0.62)
+	hinge.block_script = BlockHingeScript
+	register_block(hinge)
+
+	# 11. Driver Seat (Ragdoll)
+	var seat := PFBlockDefinition.new()
+	seat.id = "driver_seat"
+	seat.display_name = "Driver Seat"
+	seat.category = "Character"
+	seat.description = "Driver seat with Ragdoll ejection on high-G crash (supports rigged .glb PhysicalBoneSimulator3D)."
+	seat.mass = 1.8
+	seat.break_distance = 0.24
+	seat.break_angle_rad = 0.42
+	seat.break_impulse = 34.0
+	seat.color = Color(0.20, 0.22, 0.26)
+	seat.block_script = BlockSeatScript
+	register_block(seat)
 
 
 func register_block(definition: PFBlockDefinition) -> void:

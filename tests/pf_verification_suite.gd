@@ -12,6 +12,7 @@ extends Node3D
 ##   T7: Reset determinism (0 dangling joints, exact initial Core position, time_scale == 1.0)
 ##   T8: Director Camera Shots & Lighting Presets cycle cleanly
 ##   T9: Director Auto Slow-Mo triggers and safely resets Engine.time_scale == 1.0
+##   T10: PFControlBus override drives rover without live Input actions
 
 const DestructibleWallScript = preload("res://demo/destructible_wall.gd")
 
@@ -203,4 +204,82 @@ func _run_all_tests() -> void:
 		"T9_SlowMoResetSafety",
 		slowed_scale < 0.5 and is_equal_approx(recovered_scale, 1.0),
 		"slowed=%.2f -> reset=%.2f" % [slowed_scale, recovered_scale]
+	)
+
+	# --- T10: PFControlBus override drives rover without live Input actions ---
+	_assembly.stop_simulation_and_reset()
+	_assembly.control_bus.set_override_enabled(true)
+	_assembly.control_bus.set_axes(1.0, 0.0, false)
+	_assembly.start_simulation()
+	await _wait_physics_time(0.3)
+	var z_bus_start := _assembly.get_core_block().global_position.z
+	await _wait_physics_time(1.2)
+	var z_bus_after := _assembly.get_core_block().global_position.z
+	_assembly.control_bus.set_override_enabled(false)
+	_assembly.stop_simulation_and_reset()
+	_assert_true(
+		"T10_ControlBusOverrideDrive",
+		z_bus_after < z_bus_start - 0.8,
+		"z_start=%.2f -> z_after=%.2f (delta=%.2f)" % [z_bus_start, z_bus_after, z_bus_after - z_bus_start]
+	)
+
+	# --- T11: PFInputRecorder replays serialized timeline through PFControlBus ---
+	var rec := _director.input_recorder
+	var fake_timeline := {
+		"version": 1,
+		"ticks_per_second": Engine.physics_ticks_per_second,
+		"total_ticks": 80,
+		"events": [
+			{"t": 0, "d": 1.0, "s": 0.0, "th": false, "p": false, "h": 0.0},
+			{"t": 70, "d": 0.0, "s": 0.0, "th": false, "p": false, "h": 0.0},
+		],
+	}
+	var loaded_ok := rec.from_dict(fake_timeline)
+	_assembly.stop_simulation_and_reset()
+	_assembly.start_simulation()
+	rec.start_replay(_assembly.control_bus)
+	await _wait_physics_time(0.2)
+	var z_rec_start := _assembly.get_core_block().global_position.z
+	await _wait_physics_time(0.9)
+	var z_rec_after := _assembly.get_core_block().global_position.z
+	rec.stop()
+	_assembly.stop_simulation_and_reset()
+	_assert_true(
+		"T11_InputRecorderReplay",
+		loaded_ok and z_rec_after < z_rec_start - 0.5,
+		"loaded=%s, z_start=%.2f -> z_after=%.2f" % [str(loaded_ok), z_rec_start, z_rec_after]
+	)
+
+	# --- T12: PFBlockSeat spawns driver, ejects ragdoll, and cleans up on reset ---
+	var seat_cell := Vector3i(0, 1, 0)
+	var seat_block := _assembly.place_block("driver_seat", seat_cell) as PFBlockSeat
+	_assembly.start_simulation()
+	await _wait_physics_time(0.15)
+	var ejected_before := seat_block.is_ejected if seat_block != null else true
+	if seat_block != null:
+		seat_block.eject_driver(Vector3(0.0, 5.0, -4.0))
+	await _wait_physics_time(0.2)
+	var ejected_after := seat_block.is_ejected if seat_block != null else false
+	_assembly.stop_simulation_and_reset()
+	var seat_after_reset := _assembly.get_block_at(seat_cell) as PFBlockSeat
+	var clean_reset := seat_after_reset != null and not seat_after_reset.is_ejected
+	_assembly.remove_block(seat_cell)
+	_assert_true(
+		"T12_DriverSeatRagdollEject",
+		seat_block != null and not ejected_before and ejected_after and clean_reset,
+		"before=%s, after=%s, clean_reset=%s" % [str(ejected_before), str(ejected_after), str(clean_reset)]
+	)
+
+	# --- T13: PFAudioRig Cannon/Thruster/Impact SFX & Safe Reset ---
+	var audio := _director.audio_rig
+	var audio_ok := audio != null
+	if audio_ok:
+		_director.notify_cannon_fire(Vector3(0.0, 2.0, -3.0))
+		_director.notify_thruster_active(Vector3(0.0, 2.0, 1.0), true)
+		_director.notify_thruster_active(Vector3(0.0, 2.0, 1.0), false)
+		audio.stop_continuous_sfx()
+	_assert_true(
+		"T13_AudioRigCinemaSFX",
+		audio_ok and audio._synth_cannon != null and audio._synth_thruster != null,
+		"audio_rig=%s" % str(audio_ok)
 	)

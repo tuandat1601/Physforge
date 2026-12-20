@@ -24,6 +24,7 @@ const NEIGHBOR_DIRS: Array[Vector3i] = [
 @export var spawn_elevation: float = 2.0
 
 var registry: PFBlockRegistry = PFBlockRegistry.new()
+var control_bus: PFControlBus = PFControlBus.new()
 var is_simulating: bool = false
 
 ## Grid cell (Vector3i) -> PFContraptionBlock
@@ -161,6 +162,9 @@ func remove_block(cell: Vector3i) -> bool:
 		return false
 
 	_blocks.erase(cell)
+	block.collision_layer = 0
+	block.collision_mask = 0
+	block.freeze = true
 	block.queue_free()
 	contraption_modified.emit(_blocks.size())
 	return true
@@ -170,6 +174,9 @@ func clear_all() -> void:
 	_clear_joints()
 	for block: PFContraptionBlock in _blocks.values():
 		if is_instance_valid(block):
+			block.collision_layer = 0
+			block.collision_mask = 0
+			block.freeze = true
 			block.queue_free()
 	_blocks.clear()
 	contraption_modified.emit(0)
@@ -217,6 +224,7 @@ func stop_simulation_and_reset() -> void:
 	if not is_simulating:
 		return
 	is_simulating = false
+	Engine.time_scale = 1.0
 	_clear_joints()
 
 	if not _saved_blueprint.is_empty():
@@ -227,6 +235,10 @@ func stop_simulation_and_reset() -> void:
 
 	mode_changed.emit(false)
 	joint_count_changed.emit(0)
+
+
+func _exit_tree() -> void:
+	Engine.time_scale = 1.0
 
 
 func toggle_simulation() -> void:

@@ -36,8 +36,14 @@ func on_simulation_stop() -> void:
 func on_simulation_physics(_delta: float) -> void:
 	if _has_detached:
 		return
-	if Input.is_action_just_pressed("pf_detach"):
-		_has_detached = true
-		if assembly != null and assembly.has_method("detach_joints_for_block"):
-			assembly.detach_joints_for_block(self)
-		apply_central_impulse(-global_basis.z * separation_impulse)
+	if get_control_bus().is_detach_triggered():
+		detach()
+
+
+func detach() -> void:
+	if _has_detached:
+		return
+	_has_detached = true
+	if assembly != null and assembly.has_method("detach_joints_for_block"):
+		assembly.detach_joints_for_block(self)
+	apply_central_impulse(-global_basis.z * separation_impulse)
