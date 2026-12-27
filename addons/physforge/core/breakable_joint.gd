@@ -82,6 +82,9 @@ func _physics_process(delta: float) -> void:
 	if body_a_ref.freeze or body_b_ref.freeze:
 		return
 
+	if body_a_ref.sleeping and body_b_ref.sleeping:
+		return
+
 	# Skip expensive math while both connected bodies are asleep and unstressed
 	if body_a_ref.sleeping and body_b_ref.sleeping and _accumulated_blast_stress <= 0.0:
 		if _was_strained:

@@ -15,11 +15,13 @@
 4. `docs/PHYSICS_GOTCHAS.md` — các bẫy Godot 4.4 + Jolt Physics đã từng gặp (bắt buộc đọc trước khi đụng Joint/Wheel/Explosion)
 5. `docs/VERIFICATION_SPEC.md` — cách kiểm chứng chuẩn, không test bừa
 6. `docs/DIRECTOR_GUIDE.md` — cách tích hợp vào game khác, chỉnh tay Inspector cho Camera/Ánh sáng, và xuất phim 16:9 / 9:16
+7. `docs/KINETIC_GUIDE.md` — hướng dẫn dùng bộ node Pinball / đường trượt / bumper / flipper (`addons/physforge/kinetic/`)
 
 ### Chỉ đọc khi làm đúng module liên quan:
 - Làm về **lắp ráp / blueprint / khớp gãy**: `addons/physforge/core/`
 - Làm về **block chức năng (xe, tên lửa, bom...)**: `addons/physforge/blocks/`
-- Làm về **camera / đạo diễn / slow-mo / VFX / xuất phim**: `addons/physforge/director/` *(sắp triển khai)*
+- Làm về **camera / đạo diễn / slow-mo / VFX / xuất phim**: `addons/physforge/director/`
+- Làm về **pinball / đường ray / ống trượt / bumper / cần gạt / bi CCD**: `addons/physforge/kinetic/`
 - Làm về **màn chơi demo / HUD / tường phá hủy**: `demo/`
 - Làm về **test & kiểm chứng**: `tools/verify_project.py`, `tests/pf_verification_suite.gd`
 

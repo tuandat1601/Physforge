@@ -17,7 +17,9 @@ physforge/
 │   ├── ARCHITECTURE.md              # Kiến trúc & ranh giới module (file này)
 │   ├── CODING_STANDARDS.md          # Quy chuẩn đặt tên, tái sử dụng, decoupled design
 │   ├── PHYSICS_GOTCHAS.md           # Danh sách bẫy vật lý Godot 4.4 / Jolt
-│   └── VERIFICATION_SPEC.md         # Tiêu chuẩn kiểm chứng & ma trận test
+│   ├── VERIFICATION_SPEC.md         # Tiêu chuẩn kiểm chứng & ma trận test
+│   ├── DIRECTOR_GUIDE.md            # Hướng dẫn Camera/Ánh sáng & xuất phim 16:9 / 9:16
+│   └── KINETIC_GUIDE.md             # Hướng dẫn Pinball / Ray uốn cong / Bumper / Flipper
 ├── addons/physforge/                # === PHẦN ADDON TÁI SỬ DỤNG ĐỘC LẬP ===
 │   ├── plugin.cfg / plugin.gd       # Đăng ký custom node trong Godot Editor
 │   ├── core/                        # Lõi lắp ráp, khớp nối tự gãy, blueprint, input bus
@@ -27,7 +29,9 @@ physforge/
 │   │   ├── explosion_utility.gd     # PFExplosionUtility (logic nổ + chain barrel + flash VFX dùng chung)
 │   │   ├── contraption_block.gd     # PFContraptionBlock (RigidBody3D cơ sở)
 │   │   ├── breakable_joint.gd       # PFBreakableJoint (Generic6DOFJoint3D tự gãy, sleep-skip)
-│   │   └── contraption_assembly.gd  # PFContraptionAssembly (Build / Simulate / JSON)
+│   │   ├── contraption_assembly.gd  # PFContraptionAssembly (Build / Simulate / JSON)
+│   │   ├── pf_collision_layers.gd   # PFCollisionLayers (quy ước 6 layer chống kẹt toàn source)
+│   │   └── pf_anti_stuck.gd         # PFAntiStuck (component tự cứu 3 nấc cho mọi PhysicsBody3D)
 │   ├── blocks/                      # Các block chức năng kế thừa PFContraptionBlock
 │   │   ├── pf_block_core.gd         # Tâm cỗ máy (đèn pha -Z, đèn hậu +Z)
 │   │   ├── pf_block_frame.gd        # Khung gỗ / Khối sắt nặng
@@ -40,14 +44,18 @@ physforge/
 │   │   ├── pf_block_hinge.gd        # Bản lề xoay Servo / tay đập (J/K)
 │   │   └── pf_block_seat.gd         # Ghế lái + Ragdoll .glb (PhysicalBoneSimulator3D) & Dummy fallback
 │   ├── director/                    # Multi-Cam, Lighting, Slow-Mo, VFX, AudioRig, InputRecorder, Aspect 9:16
+│   ├── kinetic/                     # Pinball & đường trượt (@tool): PFTrackRail, PFBumper, PFFlipper, PFPlunger, PFKineticBall
 │   └── scenery/                     # Prefab công trình phá hủy được (Wall, Watchtower, Barrel)
 ├── demo/                            # === MÀN CHƠI MẪU (KHÔNG IMPORT NGƯỢC VÀO ADDON) ===
-│   ├── sandbox_scene.tscn           # Scene chạy chính
+│   ├── sandbox_scene.tscn           # Scene lắp máy & phá hủy chính
 │   ├── sandbox_builder.gd           # Điều khiển đặt/xóa block & camera
 │   ├── destructible_wall.gd         # Tường gạch vỡ theo xung lực va chạm
-│   └── sandbox_hud.gd               # Giao diện HUD
+│   ├── sandbox_hud.gd               # Giao diện HUD
+│   ├── pinball_demo.tscn            # Scene Pinball & đường ray/ống 3D chỉnh sửa trực tiếp trong Editor
+│   └── pinball_demo.gd              # Controller HUD / camera / reset cho bàn Pinball
 ├── tests/                           # Bộ kiểm chứng vật lý tự động trong Godot
-│   └── pf_verification_suite.gd     # Chạy headless hoặc gắn vào test scene
+│   ├── pf_verification_suite.gd     # Kiểm chứng lắp máy, xe, khớp gãy, nổ
+│   └── pf_kinetic_verification.gd   # Kiểm chứng 5 kịch bản Pinball / Ray / Ống / Bumper / Flipper
 └── tools/                           # Công cụ kiểm tra tĩnh chạy ngoài Godot
     └── verify_project.py            # Kiểm tra res://, .tscn, gotchas tự động
 ```
@@ -77,3 +85,12 @@ physforge/
 - **Hướng lên (UP):** **`+Y`**.
 - **Pivot (Origin):** Tâm khối `(0, 0, 0)` cho block 1×1×1.
 - **Collider:** Luôn thu nhỏ `0.94m` (nhỏ hơn visual `0.98m`) để block kề nhau không cạ gây nổ vật lý.
+
+### C. Kiến trúc Chống Kẹt 3 Tầng (Toàn Source)
+1. **Tầng 1 — Quy ước 6 Collision Layers (`PFCollisionLayers`):**
+   - Layer 1 `WORLD` (sàn/tường tĩnh) | Layer 2 `CONTRAPTION_PLAYER` (xe/player/bóng) | Layer 3 `NPC_RAGDOLL` (NPC/chuột/ragdoll) | Layer 4 `DEBRIS` (mảnh vỡ sau khi gãy, chỉ chạm `WORLD` + `DEBRIS`) | Layer 5 `TRACK` (ống/ray trên cao) | Layer 6 `SENSORS` (`Area3D`).
+2. **Tầng 2 — Chống kẹt chủ động tại vật cản:**
+   - `PFTrackRail`: bật sẵn **Flow Assist** (`flow_assist_enabled = true`) đẩy nhẹ mọi `RigidBody3D` dọc theo tiếp tuyến `Curve3D` nếu bị chậm trong ống/máng.
+   - `PFDestructibleStructure`: mảnh vỡ sau khi gãy tự chuyển sang `PFCollisionLayers.DEBRIS` sau `debris_delay_sec` để không kẹt gầm xe/NPC.
+3. **Tầng 3 — Component Tự Cứu dùng chung (`PFAntiStuck`):**
+   - Gắn làm con của bất kỳ `RigidBody3D` hay `CharacterBody3D` nào (xe, player, NPC, bóng). Tự leo thang 3 nấc: **Nudge** (hích + nhấc `+Y`) → **Phase-Through** (tạm bỏ mask vật cản động `0.25s`) → **Safe Relocate** (hồi vị về `_last_safe_transform` + phát `stuck_critical`).

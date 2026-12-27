@@ -31,6 +31,12 @@ func _enter_tree() -> void:
 		icon
 	)
 	add_custom_type(
+		"PFAntiStuck",
+		"Node",
+		preload("res://addons/physforge/core/pf_anti_stuck.gd"),
+		icon
+	)
+	add_custom_type(
 		"PFDirector",
 		"Node3D",
 		preload("res://addons/physforge/director/pf_director.gd"),
@@ -84,12 +90,43 @@ func _enter_tree() -> void:
 		preload("res://addons/physforge/scenery/pf_scenery_barrel.gd"),
 		icon
 	)
+	add_custom_type(
+		"PFKineticBall",
+		"RigidBody3D",
+		preload("res://addons/physforge/kinetic/pf_kinetic_ball.gd"),
+		icon
+	)
+	add_custom_type(
+		"PFTrackRail",
+		"Path3D",
+		preload("res://addons/physforge/kinetic/pf_track_rail.gd"),
+		icon
+	)
+	add_custom_type(
+		"PFBumper",
+		"StaticBody3D",
+		preload("res://addons/physforge/kinetic/pf_bumper.gd"),
+		icon
+	)
+	add_custom_type(
+		"PFFlipper",
+		"AnimatableBody3D",
+		preload("res://addons/physforge/kinetic/pf_flipper.gd"),
+		icon
+	)
+	add_custom_type(
+		"PFPlunger",
+		"AnimatableBody3D",
+		preload("res://addons/physforge/kinetic/pf_plunger.gd"),
+		icon
+	)
 
 
 func _exit_tree() -> void:
 	remove_custom_type("PFContraptionAssembly")
 	remove_custom_type("PFContraptionBlock")
 	remove_custom_type("PFBreakableJoint")
+	remove_custom_type("PFAntiStuck")
 	remove_custom_type("PFDirector")
 	remove_custom_type("PFCameraRig")
 	remove_custom_type("PFLightingRig")
@@ -99,3 +136,8 @@ func _exit_tree() -> void:
 	remove_custom_type("PFSceneryWall")
 	remove_custom_type("PFSceneryWatchtower")
 	remove_custom_type("PFSceneryBarrel")
+	remove_custom_type("PFKineticBall")
+	remove_custom_type("PFTrackRail")
+	remove_custom_type("PFBumper")
+	remove_custom_type("PFFlipper")
+	remove_custom_type("PFPlunger")

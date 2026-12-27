@@ -12,11 +12,14 @@ extends Node3D
 @export var default_break_distance: float = 0.06
 @export var default_break_angle_rad: float = 0.12
 @export var default_break_impulse: float = 5.5
+@export var auto_convert_debris_layer: bool = true
+@export_range(0.5, 10.0, 0.25) var debris_delay_sec: float = 2.0
 
 var _pieces: Array[RigidBody3D] = []
 var _piece_lookup: Dictionary = {}
 var _joints: Array[PFBreakableJoint] = []
 var _prev_velocities: Dictionary = {}
+var _debris_timers: Dictionary = {} # RigidBody3D -> float
 var _mesh_cache: Dictionary = {}
 var _shape_cache: Dictionary = {}
 var _elapsed: float = 0.0
@@ -40,6 +43,7 @@ func _build_structure() -> void:
 func _clear_pieces() -> void:
 	_prev_velocities.clear()
 	_piece_lookup.clear()
+	_debris_timers.clear()
 	for j in _joints:
 		if is_instance_valid(j):
 			j.queue_free()
@@ -122,6 +126,21 @@ func _weld_pieces(
 
 
 func _physics_process(delta: float) -> void:
+	if not _debris_timers.is_empty():
+		var ready_debris: Array = []
+		for piece_key in _debris_timers:
+			if not is_instance_valid(piece_key):
+				ready_debris.append(piece_key)
+				continue
+			var rem: float = float(_debris_timers[piece_key]) - delta
+			if rem <= 0.0:
+				PFCollisionLayers.apply_debris_layers(piece_key as CollisionObject3D)
+				ready_debris.append(piece_key)
+			else:
+				_debris_timers[piece_key] = rem
+		for piece_key in ready_debris:
+			_debris_timers.erase(piece_key)
+
 	if _joints.is_empty():
 		return
 
@@ -167,4 +186,9 @@ func shatter_around(world_pos: Vector3, radius: float) -> void:
 	_joints = surviving
 
 	if broke_any:
+		if auto_convert_debris_layer:
+			for piece in _pieces:
+				if is_instance_valid(piece) and not _debris_timers.has(piece):
+					if piece.global_position.distance_to(world_pos) <= radius * 1.25:
+						_debris_timers[piece] = debris_delay_sec
 		get_tree().call_group("pf_directors", "notify_impact", world_pos, 0.72, true)

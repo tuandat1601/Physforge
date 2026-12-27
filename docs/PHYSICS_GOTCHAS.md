@@ -70,3 +70,38 @@
 ## 10. Lỗi `Camera3D.look_at()` khi hướng nhìn song song `Vector3.UP`
 - **Hiện tượng:** Khi xe lộn nhào ở góc `MOUNTED_POV` hoặc camera nhìn thẳng đứng từ trên xuống, `camera.look_at(target, Vector3.UP)` báo lỗi runtime vì vector nhìn trùng với up-vector.
 - **Cách xử lý chuẩn:** Kiểm tra `var up_vec := Vector3.FORWARD if absf(look_dir.dot(Vector3.UP)) > 0.99 else Vector3.UP` trước khi gọi `look_at()`.
+
+---
+
+## 11. Bàn Pinball / Đường trượt 3D scale lớn bị cảm giác "lăn chậm kiểu Mặt Trăng"
+- **Hiện tượng:** Bàn Pinball 3D dài `~13.6m` (gấp ~12x bàn thật `1.1m`) dùng `gravity_scale = 1.0–1.35` ở góc `8–9°` làm bi sắt rơi và lăn cực chậm.
+- **Nguyên nhân:** Khi phóng to kích thước $N$ lần mà giữ nguyên trọng lực $g = 9.8\text{ m/s}^2$, thời gian lăn chậm đi $\sqrt{N}$ lần (lại nhân thêm hệ số quán tính quay $\frac{5}{7}$ của hình cầu đặc).
+- **Cách xử lý chuẩn:** Bù `gravity_scale` tương ứng với tỉ lệ cảnh (ví dụ `gravity_scale = 3.5` và góc nghiêng `12°` cho bàn 13m), đồng thời nâng `PFPlunger` (`14–38 m/s`) và `PFBumper` (`18 m/s`) theo cùng tỉ lệ.
+
+---
+
+## 12. `PFPlunger` (`AnimatableBody3D`) bật về quá nhanh sẽ đụng & hãm ngược bóng vừa phóng
+- **Hiện tượng:** Dùng `Area3D` bắn bóng lên `23 m/s`, nhưng chỉ 1–2 frame sau vận tốc bóng tụt ngay xuống `5.9 m/s` dù làn phóng không có vật cản.
+- **Nguyên nhân:** Đầu đẩy `AnimatableBody3D` bật ngược về vị trí nghỉ với `release_speed > launch_speed` đuổi kịp đít bóng rồi đột ngột dừng phắt về vận tốc 0, làm Jolt kẹp/hãm vận tốc bóng.
+- **Cách xử lý chuẩn:** Tắt tạm `_head_collider.disabled = true` trong `~0.18s` ngay khoảnh khắc bắn (`_fire_bodies_in_zone`) để đầu đẩy trượt về vị trí nghỉ mà không bao giờ cản bóng.
+
+---
+
+## 13. Cần gạt `PFFlipper` chỉ dùng kinematic rotation đánh chưa đủ mạnh
+- **Hiện tượng:** Với bi sắt nặng (`mass = 2.5`, `gravity_scale = 3.5`), va chạm thuần của `AnimatableBody3D` ở vùng gần trục xoay đánh bóng nảy yếu.
+- **Cách xử lý chuẩn:** Kết hợp `AnimatableBody3D` (`sync_to_physics = true`, `swing_up_speed_deg = 1350`) + `Area3D` (`_PFStrikeZone`) dọc mặt trên cần để bơm xung lực tỉ lệ theo tay đòn `lever_ratio` (`min_strike_speed` ở gốc → `max_tip_strike_speed` ở đầu cần) trong pha vung lên, kết hợp `continuous_cd = true` trên `PFKineticBall`.
+
+---
+
+## 14. Node `@tool` sinh mesh/collider nội bộ (`_PF*`) bị trùng lặp khi lưu `.tscn`
+- **Hiện tượng:** Khi dùng `PackedScene.pack()` hoặc lưu scene trong Editor, nếu gán `child.owner = scene_root` cho các node con tự sinh bởi `@tool`, lần mở sau `@tool` lại sinh thêm 1 bộ nữa.
+- **Cách xử lý chuẩn:** Không bao giờ gán `owner` cho các node nội bộ `_PF*` được sinh tự động trong `_ready()` của `@tool` script; chỉ lưu node gốc và các `@export` property trong `.tscn`.
+
+---
+
+## 15. Vật thể / Player / NPC bị kẹt dính collider trong ống, khe hẹp hoặc đống mảnh vỡ
+- **Hiện tượng:** Bóng dừng chết giữa ống tròn (`CLOSED_TUBE`) quá khít, NPC dưới sàn dính vào vỏ ống có `backface_collision = true`, hoặc xe/player bị kẹt gầm bởi gạch vỡ sau khi công trình sập.
+- **Cách xử lý chuẩn (Kiến trúc 3 tầng toàn Addon):**
+  1. Dùng chuẩn 6 layer trong `PFCollisionLayers` (tách `TRACK`, `NPC_RAGDOLL`, `DEBRIS` khỏi `WORLD`/`CONTRAPTION_PLAYER`). `PFDestructibleStructure` tự chuyển mảnh vỡ sang `DEBRIS` sau `debris_delay_sec`.
+  2. Luôn giữ `inner_radius >= 1.45 * object_radius` cho ống kín và bật `PFTrackRail.flow_assist_enabled = true` để đẩy vật dọc tiếp tuyến `Curve3D`.
+  3. Gắn component `PFAntiStuck` làm con của mọi `RigidBody3D`/`CharacterBody3D` quan trọng (player, NPC, xe, bóng) để tự cứu 3 nấc: Nudge → Phase-Through (`0.25s`) → Safe Relocate.

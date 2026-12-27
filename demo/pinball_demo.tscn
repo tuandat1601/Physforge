@@ -1,0 +1,756 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://demo/pinball_demo.gd" id="1_ukd4o"]
+[ext_resource type="Script" path="res://addons/physforge/kinetic/pf_bumper.gd" id="2_m8msc"]
+[ext_resource type="Script" path="res://addons/physforge/kinetic/pf_flipper.gd" id="3_vqvx8"]
+[ext_resource type="Script" path="res://addons/physforge/kinetic/pf_plunger.gd" id="4_qsfgm"]
+[ext_resource type="Script" path="res://addons/physforge/kinetic/pf_track_rail.gd" id="5_n2362"]
+[ext_resource type="Script" path="res://addons/physforge/kinetic/pf_kinetic_ball.gd" id="6_frxqx"]
+
+[sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_o5ie6"]
+sky_top_color = Color(0.08, 0.11, 0.2, 1)
+sky_horizon_color = Color(0.22, 0.28, 0.42, 1)
+ground_bottom_color = Color(0.05, 0.06, 0.1, 1)
+ground_horizon_color = Color(0.14, 0.17, 0.25, 1)
+
+[sub_resource type="Sky" id="Sky_l2dae"]
+sky_material = SubResource("ProceduralSkyMaterial_o5ie6")
+
+[sub_resource type="Environment" id="Environment_sh4hp"]
+background_mode = 2
+sky = SubResource("Sky_l2dae")
+ambient_light_source = 3
+tonemap_mode = 3
+glow_enabled = true
+glow_intensity = 0.6
+
+[sub_resource type="PhysicsMaterial" id="PhysicsMaterial_3i273"]
+friction = 0.05
+bounce = 0.05
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_akts5"]
+size = Vector3(7.4, 0.5, 13.6)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_nbp8y"]
+albedo_color = Color(0.1, 0.13, 0.21, 1)
+roughness = 0.55
+
+[sub_resource type="BoxMesh" id="BoxMesh_vnuo6"]
+material = SubResource("StandardMaterial3D_nbp8y")
+size = Vector3(7.4, 0.5, 13.6)
+
+[sub_resource type="PhysicsMaterial" id="PhysicsMaterial_2qqiq"]
+friction = 0.06
+bounce = 0.35
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_omcpo"]
+size = Vector3(0.3, 1.15, 14.2)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_kkbty"]
+albedo_color = Color(0.16, 0.18, 0.24, 1)
+roughness = 0.55
+
+[sub_resource type="BoxMesh" id="BoxMesh_0khgy"]
+material = SubResource("StandardMaterial3D_kkbty")
+size = Vector3(0.3, 1.15, 14.2)
+
+[sub_resource type="PhysicsMaterial" id="PhysicsMaterial_4bn6l"]
+friction = 0.02
+bounce = 0.2
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_x6i2d"]
+size = Vector3(0.3, 1.15, 14.2)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ms528"]
+albedo_color = Color(0.16, 0.18, 0.24, 1)
+roughness = 0.55
+
+[sub_resource type="BoxMesh" id="BoxMesh_ph3fw"]
+material = SubResource("StandardMaterial3D_ms528")
+size = Vector3(0.3, 1.15, 14.2)
+
+[sub_resource type="PhysicsMaterial" id="PhysicsMaterial_5n5ki"]
+friction = 0.04
+bounce = 0.3
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_h2c5j"]
+size = Vector3(8, 1.15, 0.3)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_xoacl"]
+albedo_color = Color(0.16, 0.18, 0.24, 1)
+roughness = 0.55
+
+[sub_resource type="BoxMesh" id="BoxMesh_mpjep"]
+material = SubResource("StandardMaterial3D_xoacl")
+size = Vector3(8, 1.15, 0.3)
+
+[sub_resource type="PhysicsMaterial" id="PhysicsMaterial_i3ol8"]
+friction = 0.08
+bounce = 0.15
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_ram1c"]
+size = Vector3(8, 1.15, 0.3)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_4r0u6"]
+albedo_color = Color(0.16, 0.18, 0.24, 1)
+roughness = 0.55
+
+[sub_resource type="BoxMesh" id="BoxMesh_b2s18"]
+material = SubResource("StandardMaterial3D_4r0u6")
+size = Vector3(8, 1.15, 0.3)
+
+[sub_resource type="PhysicsMaterial" id="PhysicsMaterial_7xho5"]
+friction = 0.02
+bounce = 0.18
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_dcor8"]
+size = Vector3(0.18, 0.9, 10.6)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_1j80u"]
+albedo_color = Color(0.78, 0.64, 0.22, 1)
+roughness = 0.55
+
+[sub_resource type="BoxMesh" id="BoxMesh_372um"]
+material = SubResource("StandardMaterial3D_1j80u")
+size = Vector3(0.18, 0.9, 10.6)
+
+[sub_resource type="PhysicsMaterial" id="PhysicsMaterial_ct4on"]
+friction = 0.0
+bounce = 0.12
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_y7d8j"]
+size = Vector3(0.18, 0.95, 0.36077985)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_iwlyy"]
+albedo_color = Color(0.84, 0.38, 0.18, 1)
+roughness = 0.55
+
+[sub_resource type="BoxMesh" id="BoxMesh_81veh"]
+material = SubResource("StandardMaterial3D_iwlyy")
+size = Vector3(0.18, 0.95, 0.36077985)
+
+[sub_resource type="PhysicsMaterial" id="PhysicsMaterial_k81nc"]
+friction = 0.0
+bounce = 0.12
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_q6ct8"]
+size = Vector3(0.18, 0.95, 0.36077985)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_0l50h"]
+albedo_color = Color(0.84, 0.38, 0.18, 1)
+roughness = 0.55
+
+[sub_resource type="BoxMesh" id="BoxMesh_gt5l5"]
+material = SubResource("StandardMaterial3D_0l50h")
+size = Vector3(0.18, 0.95, 0.36077985)
+
+[sub_resource type="PhysicsMaterial" id="PhysicsMaterial_imtcj"]
+friction = 0.0
+bounce = 0.12
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_kgvtf"]
+size = Vector3(0.18, 0.95, 0.36077985)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_hi4he"]
+albedo_color = Color(0.84, 0.38, 0.18, 1)
+roughness = 0.55
+
+[sub_resource type="BoxMesh" id="BoxMesh_0ud4w"]
+material = SubResource("StandardMaterial3D_hi4he")
+size = Vector3(0.18, 0.95, 0.36077985)
+
+[sub_resource type="PhysicsMaterial" id="PhysicsMaterial_a5u4l"]
+friction = 0.0
+bounce = 0.12
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_ph20m"]
+size = Vector3(0.18, 0.95, 0.36077985)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ntaep"]
+albedo_color = Color(0.84, 0.38, 0.18, 1)
+roughness = 0.55
+
+[sub_resource type="BoxMesh" id="BoxMesh_6dobv"]
+material = SubResource("StandardMaterial3D_ntaep")
+size = Vector3(0.18, 0.95, 0.36077985)
+
+[sub_resource type="PhysicsMaterial" id="PhysicsMaterial_exex3"]
+friction = 0.0
+bounce = 0.12
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_k78jb"]
+size = Vector3(0.18, 0.95, 0.36077985)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_e3bvy"]
+albedo_color = Color(0.84, 0.38, 0.18, 1)
+roughness = 0.55
+
+[sub_resource type="BoxMesh" id="BoxMesh_g8klm"]
+material = SubResource("StandardMaterial3D_e3bvy")
+size = Vector3(0.18, 0.95, 0.36077985)
+
+[sub_resource type="PhysicsMaterial" id="PhysicsMaterial_uyx0h"]
+friction = 0.0
+bounce = 0.12
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_3j5lv"]
+size = Vector3(0.18, 0.95, 0.36077985)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_f4qlk"]
+albedo_color = Color(0.84, 0.38, 0.18, 1)
+roughness = 0.55
+
+[sub_resource type="BoxMesh" id="BoxMesh_xpjqw"]
+material = SubResource("StandardMaterial3D_f4qlk")
+size = Vector3(0.18, 0.95, 0.36077985)
+
+[sub_resource type="PhysicsMaterial" id="PhysicsMaterial_2yrqc"]
+friction = 0.0
+bounce = 0.12
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_d3vsi"]
+size = Vector3(0.18, 0.95, 0.36077985)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_6762a"]
+albedo_color = Color(0.84, 0.38, 0.18, 1)
+roughness = 0.55
+
+[sub_resource type="BoxMesh" id="BoxMesh_e2xuv"]
+material = SubResource("StandardMaterial3D_6762a")
+size = Vector3(0.18, 0.95, 0.36077985)
+
+[sub_resource type="PhysicsMaterial" id="PhysicsMaterial_6nj6e"]
+friction = 0.0
+bounce = 0.12
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_wauop"]
+size = Vector3(0.18, 0.95, 0.36077985)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ixa55"]
+albedo_color = Color(0.84, 0.38, 0.18, 1)
+roughness = 0.55
+
+[sub_resource type="BoxMesh" id="BoxMesh_te8ie"]
+material = SubResource("StandardMaterial3D_ixa55")
+size = Vector3(0.18, 0.95, 0.36077985)
+
+[sub_resource type="PhysicsMaterial" id="PhysicsMaterial_l3npi"]
+friction = 0.0
+bounce = 0.12
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_21o2n"]
+size = Vector3(0.18, 0.95, 0.36077985)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_5xo4e"]
+albedo_color = Color(0.84, 0.38, 0.18, 1)
+roughness = 0.55
+
+[sub_resource type="BoxMesh" id="BoxMesh_qv85h"]
+material = SubResource("StandardMaterial3D_5xo4e")
+size = Vector3(0.18, 0.95, 0.36077985)
+
+[sub_resource type="PhysicsMaterial" id="PhysicsMaterial_2vx8k"]
+friction = 0.0
+bounce = 0.12
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_q1oqs"]
+size = Vector3(0.18, 0.95, 0.36077985)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_luh22"]
+albedo_color = Color(0.84, 0.38, 0.18, 1)
+roughness = 0.55
+
+[sub_resource type="BoxMesh" id="BoxMesh_yne21"]
+material = SubResource("StandardMaterial3D_luh22")
+size = Vector3(0.18, 0.95, 0.36077985)
+
+[sub_resource type="PhysicsMaterial" id="PhysicsMaterial_yn76p"]
+friction = 0.0
+bounce = 0.12
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_0ej13"]
+size = Vector3(0.18, 0.95, 0.36077985)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_60y2p"]
+albedo_color = Color(0.84, 0.38, 0.18, 1)
+roughness = 0.55
+
+[sub_resource type="BoxMesh" id="BoxMesh_hgl6y"]
+material = SubResource("StandardMaterial3D_60y2p")
+size = Vector3(0.18, 0.95, 0.36077985)
+
+[sub_resource type="PhysicsMaterial" id="PhysicsMaterial_1g1gf"]
+friction = 0.0
+bounce = 0.12
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_743bv"]
+size = Vector3(0.18, 0.95, 0.36077985)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_yb7i4"]
+albedo_color = Color(0.84, 0.38, 0.18, 1)
+roughness = 0.55
+
+[sub_resource type="BoxMesh" id="BoxMesh_jguaa"]
+material = SubResource("StandardMaterial3D_yb7i4")
+size = Vector3(0.18, 0.95, 0.36077985)
+
+[sub_resource type="PhysicsMaterial" id="PhysicsMaterial_03300"]
+friction = 0.0
+bounce = 0.12
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_xqo4w"]
+size = Vector3(0.18, 0.95, 0.36077985)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_76s7a"]
+albedo_color = Color(0.84, 0.38, 0.18, 1)
+roughness = 0.55
+
+[sub_resource type="BoxMesh" id="BoxMesh_b3oxe"]
+material = SubResource("StandardMaterial3D_76s7a")
+size = Vector3(0.18, 0.95, 0.36077985)
+
+[sub_resource type="PhysicsMaterial" id="PhysicsMaterial_lgxbf"]
+friction = 0.0
+bounce = 0.12
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_wvf2q"]
+size = Vector3(0.18, 0.95, 0.36077985)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_vulie"]
+albedo_color = Color(0.84, 0.38, 0.18, 1)
+roughness = 0.55
+
+[sub_resource type="BoxMesh" id="BoxMesh_23ekd"]
+material = SubResource("StandardMaterial3D_vulie")
+size = Vector3(0.18, 0.95, 0.36077985)
+
+[sub_resource type="PhysicsMaterial" id="PhysicsMaterial_e4khs"]
+friction = 0.0
+bounce = 0.12
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_ieh0i"]
+size = Vector3(0.18, 0.95, 0.36077985)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_lo1pf"]
+albedo_color = Color(0.84, 0.38, 0.18, 1)
+roughness = 0.55
+
+[sub_resource type="BoxMesh" id="BoxMesh_epdus"]
+material = SubResource("StandardMaterial3D_lo1pf")
+size = Vector3(0.18, 0.95, 0.36077985)
+
+[sub_resource type="PhysicsMaterial" id="PhysicsMaterial_ejmhg"]
+friction = 0.0
+bounce = 0.12
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_g6tyc"]
+size = Vector3(0.18, 0.95, 0.36077985)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_miyro"]
+albedo_color = Color(0.84, 0.38, 0.18, 1)
+roughness = 0.55
+
+[sub_resource type="BoxMesh" id="BoxMesh_tjnms"]
+material = SubResource("StandardMaterial3D_miyro")
+size = Vector3(0.18, 0.95, 0.36077985)
+
+[sub_resource type="PhysicsMaterial" id="PhysicsMaterial_swdtu"]
+friction = 0.04
+bounce = 0.18
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_bqyj5"]
+size = Vector3(2.2, 0.64, 0.2)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_hvyt1"]
+albedo_color = Color(0.24, 0.52, 0.78, 1)
+roughness = 0.55
+
+[sub_resource type="BoxMesh" id="BoxMesh_2hww8"]
+material = SubResource("StandardMaterial3D_hvyt1")
+size = Vector3(2.2, 0.64, 0.2)
+
+[sub_resource type="PhysicsMaterial" id="PhysicsMaterial_xgvhj"]
+friction = 0.04
+bounce = 0.18
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_4iufb"]
+size = Vector3(2.1, 0.64, 0.2)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_xqq67"]
+albedo_color = Color(0.24, 0.52, 0.78, 1)
+roughness = 0.55
+
+[sub_resource type="BoxMesh" id="BoxMesh_t80xc"]
+material = SubResource("StandardMaterial3D_xqq67")
+size = Vector3(2.1, 0.64, 0.2)
+
+[sub_resource type="Curve3D" id="Curve3D_r5j3u"]
+_data = {
+"points": PackedVector3Array(0, 0, 0, 0.4, -0.1, 1.2, 1.5, 2.55, -5, 0, 0.15, -1.2, 0, -0.15, 1.3, 2.1, 2, -2, 0.15, 0.15, -1.1, -0.25, -0.15, 1, 1.9, 1.3, 1.1, 0.1, 0.08, -0.8, 0, 0, 0, 1.4, 0.62, 3.15),
+"tilts": PackedFloat32Array(0, 0, 0, 0)
+}
+point_count = 4
+
+[sub_resource type="Curve3D" id="Curve3D_nak1a"]
+_data = {
+"points": PackedVector3Array(0, 0, 0, -0.7, -0.15, 0.9, -1.8, 2.85, -4.85, 0, 0.2, -1.1, 0, -0.2, 1.2, -2.9, 2.1, -2.15, 0, 0.15, -1, 0.15, -0.15, 0.9, -2.75, 1.22, 0.85, -0.1, 0.08, -0.8, 0, 0, 0, -2.35, 0.52, 2.95),
+"tilts": PackedFloat32Array(0, 0, 0, 0)
+}
+point_count = 4
+
+[node name="PinballDemo" type="Node3D" unique_id=1298403721]
+script = ExtResource("1_ukd4o")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=845786298]
+environment = SubResource("Environment_sh4hp")
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="." unique_id=1698956431]
+transform = Transform3D(0.8660254, -0.35355338, 0.35355338, 0, 0.70710677, 0.70710677, -0.5, -0.6123724, 0.6123724, 8, 16, 10)
+light_energy = 1.35
+shadow_enabled = true
+
+[node name="PinballCamera" type="Camera3D" parent="." unique_id=1189685935]
+transform = Transform3D(1, 0, 0, 0, 0.6819984, 0.7313537, 0, -0.7313537, 0.6819984, 0, 11.4, 10.8)
+current = true
+fov = 52.0
+
+[node name="PinballTable" type="Node3D" parent="." unique_id=1858162042]
+transform = Transform3D(1, 0, 0, 0, 0.9781476, -0.2079117, 0, 0.2079117, 0.9781476, 0, 0, 0)
+
+[node name="PlayfieldFloor" type="StaticBody3D" parent="PinballTable" unique_id=865102361]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.25, 0)
+physics_material_override = SubResource("PhysicsMaterial_3i273")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="PinballTable/PlayfieldFloor" unique_id=780886963]
+shape = SubResource("BoxShape3D_akts5")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="PinballTable/PlayfieldFloor" unique_id=1152509326]
+mesh = SubResource("BoxMesh_vnuo6")
+
+[node name="WallLeft" type="StaticBody3D" parent="PinballTable" unique_id=206297340]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.85, 0.575, 0)
+physics_material_override = SubResource("PhysicsMaterial_2qqiq")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="PinballTable/WallLeft" unique_id=1647901023]
+shape = SubResource("BoxShape3D_omcpo")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="PinballTable/WallLeft" unique_id=504218808]
+mesh = SubResource("BoxMesh_0khgy")
+
+[node name="WallRight" type="StaticBody3D" parent="PinballTable" unique_id=1257699874]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.85, 0.575, 0)
+physics_material_override = SubResource("PhysicsMaterial_4bn6l")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="PinballTable/WallRight" unique_id=1469999473]
+shape = SubResource("BoxShape3D_x6i2d")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="PinballTable/WallRight" unique_id=795705679]
+mesh = SubResource("BoxMesh_ph3fw")
+
+[node name="WallTop" type="StaticBody3D" parent="PinballTable" unique_id=1675655634]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.575, -6.95)
+physics_material_override = SubResource("PhysicsMaterial_5n5ki")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="PinballTable/WallTop" unique_id=1293973795]
+shape = SubResource("BoxShape3D_h2c5j")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="PinballTable/WallTop" unique_id=1835148533]
+mesh = SubResource("BoxMesh_mpjep")
+
+[node name="WallBottom" type="StaticBody3D" parent="PinballTable" unique_id=1939453902]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.575, 6.95)
+physics_material_override = SubResource("PhysicsMaterial_i3ol8")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="PinballTable/WallBottom" unique_id=1305284071]
+shape = SubResource("BoxShape3D_ram1c")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="PinballTable/WallBottom" unique_id=1818855076]
+mesh = SubResource("BoxMesh_b2s18")
+
+[node name="PlungerDivider" type="StaticBody3D" parent="PinballTable" unique_id=1654468809]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.95, 0.45, 1.35)
+physics_material_override = SubResource("PhysicsMaterial_7xho5")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="PinballTable/PlungerDivider" unique_id=1206675835]
+shape = SubResource("BoxShape3D_dcor8")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="PinballTable/PlungerDivider" unique_id=2123183608]
+mesh = SubResource("BoxMesh_372um")
+
+[node name="TopArch" type="Node3D" parent="PinballTable" unique_id=2110543275]
+
+[node name="ArchSeg_0" type="StaticBody3D" parent="PinballTable/TopArch" unique_id=520431143]
+transform = Transform3D(0.99869716, 0, 0.051028706, 0, 1, 0, -0.051028706, 0, 0.99869716, 3.6964173, 0.45, -4.190329)
+physics_material_override = SubResource("PhysicsMaterial_ct4on")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="PinballTable/TopArch/ArchSeg_0" unique_id=1065497494]
+shape = SubResource("BoxShape3D_y7d8j")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="PinballTable/TopArch/ArchSeg_0" unique_id=468674400]
+mesh = SubResource("BoxMesh_81veh")
+
+[node name="ArchSeg_1" type="StaticBody3D" parent="PinballTable/TopArch" unique_id=708134833]
+transform = Transform3D(0.988295, 0, 0.15255463, 0, 1, 0, -0.15255463, 0, 0.988295, 3.6678114, 0.45, -4.4695253)
+physics_material_override = SubResource("PhysicsMaterial_k81nc")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="PinballTable/TopArch/ArchSeg_1" unique_id=38343329]
+shape = SubResource("BoxShape3D_q6ct8")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="PinballTable/TopArch/ArchSeg_1" unique_id=285089869]
+mesh = SubResource("BoxMesh_gt5l5")
+
+[node name="ArchSeg_2" type="StaticBody3D" parent="PinballTable/TopArch" unique_id=1571524917]
+transform = Transform3D(0.9675991, 0, 0.2524916, 0, 1, 0, -0.2524916, 0, 0.9675991, 3.6108975, 0.45, -4.744352)
+physics_material_override = SubResource("PhysicsMaterial_imtcj")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="PinballTable/TopArch/ArchSeg_2" unique_id=1831894614]
+shape = SubResource("BoxShape3D_kgvtf")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="PinballTable/TopArch/ArchSeg_2" unique_id=477814626]
+mesh = SubResource("BoxMesh_0ud4w")
+
+[node name="ArchSeg_3" type="StaticBody3D" parent="PinballTable/TopArch" unique_id=2032395330]
+transform = Transform3D(0.9368249, 0, 0.34979865, 0, 1, 0, -0.34979865, 0, 0.9368249, 3.5262685, 0.45, -5.0119467)
+physics_material_override = SubResource("PhysicsMaterial_a5u4l")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="PinballTable/TopArch/ArchSeg_3" unique_id=914739760]
+shape = SubResource("BoxShape3D_ph20m")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="PinballTable/TopArch/ArchSeg_3" unique_id=818644531]
+mesh = SubResource("BoxMesh_6dobv")
+
+[node name="ArchSeg_4" type="StaticBody3D" parent="PinballTable/TopArch" unique_id=957760198]
+transform = Transform3D(0.89629304, 0, 0.4434623, 0, 1, 0, -0.4434623, 0, 0.89629304, 3.414806, 0.45, -5.2695217)
+physics_material_override = SubResource("PhysicsMaterial_exex3")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="PinballTable/TopArch/ArchSeg_4" unique_id=1204277864]
+shape = SubResource("BoxShape3D_k78jb")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="PinballTable/TopArch/ArchSeg_4" unique_id=1719934834]
+mesh = SubResource("BoxMesh_g8klm")
+
+[node name="ArchSeg_5" type="StaticBody3D" parent="PinballTable/TopArch" unique_id=192248530]
+transform = Transform3D(0.8464256, 0, 0.532507, 0, 1, 0, -0.532507, 0, 0.8464256, 3.2776704, 0.45, -5.5143943)
+physics_material_override = SubResource("PhysicsMaterial_uyx0h")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="PinballTable/TopArch/ArchSeg_5" unique_id=1997132224]
+shape = SubResource("BoxShape3D_3j5lv")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="PinballTable/TopArch/ArchSeg_5" unique_id=883617608]
+mesh = SubResource("BoxMesh_xpjqw")
+
+[node name="ArchSeg_6" type="StaticBody3D" parent="PinballTable/TopArch" unique_id=1502927447]
+transform = Transform3D(0.7877421, 0, 0.61600524, 0, 1, 0, -0.61600524, 0, 0.7877421, 3.1162906, 0.45, -5.7440147)
+physics_material_override = SubResource("PhysicsMaterial_2yrqc")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="PinballTable/TopArch/ArchSeg_6" unique_id=946593043]
+shape = SubResource("BoxShape3D_d3vsi")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="PinballTable/TopArch/ArchSeg_6" unique_id=1481146415]
+mesh = SubResource("BoxMesh_e2xuv")
+
+[node name="ArchSeg_7" type="StaticBody3D" parent="PinballTable/TopArch" unique_id=1602825841]
+transform = Transform3D(0.72085357, 0, 0.6930874, 0, 1, 0, -0.6930874, 0, 0.72085357, 2.9323473, 0.45, -5.9559903)
+physics_material_override = SubResource("PhysicsMaterial_6nj6e")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="PinballTable/TopArch/ArchSeg_7" unique_id=1463396533]
+shape = SubResource("BoxShape3D_wauop")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="PinballTable/TopArch/ArchSeg_7" unique_id=905772583]
+mesh = SubResource("BoxMesh_te8ie")
+
+[node name="ArchSeg_8" type="StaticBody3D" parent="PinballTable/TopArch" unique_id=1478266405]
+transform = Transform3D(0.64645696, 0, 0.7629505, 0, 1, 0, -0.7629505, 0, 0.64645696, 2.7277565, 0.45, -6.148114)
+physics_material_override = SubResource("PhysicsMaterial_l3npi")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="PinballTable/TopArch/ArchSeg_8" unique_id=1737477816]
+shape = SubResource("BoxShape3D_21o2n")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="PinballTable/TopArch/ArchSeg_8" unique_id=319424270]
+mesh = SubResource("BoxMesh_qv85h")
+
+[node name="ArchSeg_9" type="StaticBody3D" parent="PinballTable/TopArch" unique_id=1492402981]
+transform = Transform3D(0.565327, 0, 0.8248669, 0, 1, 0, -0.8248669, 0, 0.565327, 2.5046492, 0.45, -6.318384)
+physics_material_override = SubResource("PhysicsMaterial_2vx8k")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="PinballTable/TopArch/ArchSeg_9" unique_id=1567894410]
+shape = SubResource("BoxShape3D_q1oqs")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="PinballTable/TopArch/ArchSeg_9" unique_id=1558161454]
+mesh = SubResource("BoxMesh_yne21")
+
+[node name="ArchSeg_10" type="StaticBody3D" parent="PinballTable/TopArch" unique_id=507241915]
+transform = Transform3D(0.47830877, 0, 0.87819177, 0, 1, 0, -0.87819177, 0, 0.47830877, 2.265349, 0.45, -6.465028)
+physics_material_override = SubResource("PhysicsMaterial_yn76p")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="PinballTable/TopArch/ArchSeg_10" unique_id=209184692]
+shape = SubResource("BoxShape3D_0ej13")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="PinballTable/TopArch/ArchSeg_10" unique_id=795387815]
+mesh = SubResource("BoxMesh_hgl6y")
+
+[node name="ArchSeg_11" type="StaticBody3D" parent="PinballTable/TopArch" unique_id=1871035349]
+transform = Transform3D(0.38630855, 0, 0.9223696, 0, 1, 0, -0.9223696, 0, 0.38630855, 2.0123484, 0.45, -6.5865164)
+physics_material_override = SubResource("PhysicsMaterial_1g1gf")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="PinballTable/TopArch/ArchSeg_11" unique_id=951663897]
+shape = SubResource("BoxShape3D_743bv")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="PinballTable/TopArch/ArchSeg_11" unique_id=370647080]
+mesh = SubResource("BoxMesh_jguaa")
+
+[node name="ArchSeg_12" type="StaticBody3D" parent="PinballTable/TopArch" unique_id=1496005933]
+transform = Transform3D(0.29028463, 0, 0.95694035, 0, 1, 0, -0.95694035, 0, 0.29028463, 1.7482829, 0.45, -6.6815863)
+physics_material_override = SubResource("PhysicsMaterial_03300")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="PinballTable/TopArch/ArchSeg_12" unique_id=1790624509]
+shape = SubResource("BoxShape3D_xqo4w")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="PinballTable/TopArch/ArchSeg_12" unique_id=1344638066]
+mesh = SubResource("BoxMesh_b3oxe")
+
+[node name="ArchSeg_13" type="StaticBody3D" parent="PinballTable/TopArch" unique_id=335079032]
+transform = Transform3D(0.19123733, 0, 0.98154384, 0, 1, 0, -0.98154384, 0, 0.19123733, 1.4759026, 0.45, -6.7492456)
+physics_material_override = SubResource("PhysicsMaterial_lgxbf")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="PinballTable/TopArch/ArchSeg_13" unique_id=1999308278]
+shape = SubResource("BoxShape3D_wvf2q")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="PinballTable/TopArch/ArchSeg_13" unique_id=1043283928]
+mesh = SubResource("BoxMesh_23ekd")
+
+[node name="ArchSeg_14" type="StaticBody3D" parent="PinballTable/TopArch" unique_id=1618207133]
+transform = Transform3D(0.090198025, 0, 0.9959239, 0, 1, 0, -0.9959239, 0, 0.090198025, 1.1980445, 0.45, -6.7887907)
+physics_material_override = SubResource("PhysicsMaterial_e4khs")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="PinballTable/TopArch/ArchSeg_14" unique_id=1716420823]
+shape = SubResource("BoxShape3D_ieh0i")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="PinballTable/TopArch/ArchSeg_14" unique_id=1568872807]
+mesh = SubResource("BoxMesh_epdus")
+
+[node name="ArchSeg_15" type="StaticBody3D" parent="PinballTable/TopArch" unique_id=272066153]
+transform = Transform3D(-0.011780748, 0, 0.9999306, 0, 1, 0, -0.9999306, 0, -0.011780748, 0.9176031, 0.45, -6.7998095)
+physics_material_override = SubResource("PhysicsMaterial_ejmhg")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="PinballTable/TopArch/ArchSeg_15" unique_id=1208243678]
+shape = SubResource("BoxShape3D_g6tyc")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="PinballTable/TopArch/ArchSeg_15" unique_id=671058866]
+mesh = SubResource("BoxMesh_tjnms")
+
+[node name="LeftInlane" type="StaticBody3D" parent="PinballTable" unique_id=80098518]
+transform = Transform3D(0.8910065, 0, -0.4539905, 0, 1, 0, 0.4539905, 0, 0.8910065, -2.65, 0.32, 3.85)
+physics_material_override = SubResource("PhysicsMaterial_swdtu")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="PinballTable/LeftInlane" unique_id=350356641]
+shape = SubResource("BoxShape3D_bqyj5")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="PinballTable/LeftInlane" unique_id=1359941281]
+mesh = SubResource("BoxMesh_2hww8")
+
+[node name="RightInlane" type="StaticBody3D" parent="PinballTable" unique_id=1796539456]
+transform = Transform3D(0.8910065, 0, 0.4539905, 0, 1, 0, -0.4539905, 0, 0.8910065, 1.85, 0.32, 3.85)
+physics_material_override = SubResource("PhysicsMaterial_xgvhj")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="PinballTable/RightInlane" unique_id=1748144348]
+shape = SubResource("BoxShape3D_4iufb")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="PinballTable/RightInlane" unique_id=789265389]
+mesh = SubResource("BoxMesh_t80xc")
+
+[node name="PopBumper_1" type="StaticBody3D" parent="PinballTable" unique_id=1346923977]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.65, 0.3, -3.55)
+script = ExtResource("2_m8msc")
+radius = 0.56
+height = 0.55
+kick_impulse = 18.0
+min_exit_speed = 18.0
+
+[node name="PopBumper_2" type="StaticBody3D" parent="PinballTable" unique_id=138904354]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.95, 0.3, -2.55)
+script = ExtResource("2_m8msc")
+radius = 0.56
+height = 0.55
+kick_impulse = 18.0
+min_exit_speed = 18.0
+
+[node name="PopBumper_3" type="StaticBody3D" parent="PinballTable" unique_id=908547288]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.35, 0.3, -1.75)
+script = ExtResource("2_m8msc")
+radius = 0.56
+height = 0.55
+kick_impulse = 18.0
+min_exit_speed = 18.0
+
+[node name="SlingshotLeft" type="StaticBody3D" parent="PinballTable" unique_id=1842768147]
+transform = Transform3D(0.52991927, 0, 0.8480481, 0, 1, 0, -0.8480481, 0, 0.52991927, -2.15, 0.26, 2.25)
+script = ExtResource("2_m8msc")
+bumper_mode = 1
+shape_kind = 1
+box_size = Vector3(1.55, 0.48, 0.24)
+kick_impulse = 16.0
+min_exit_speed = 16.0
+base_color = Color(0.95, 0.52, 0.14, 1)
+
+[node name="SlingshotRight" type="StaticBody3D" parent="PinballTable" unique_id=1922407036]
+transform = Transform3D(0.52991927, 0, -0.8480481, 0, 1, 0, 0.8480481, 0, 0.52991927, 1.35, 0.26, 2.25)
+script = ExtResource("2_m8msc")
+bumper_mode = 1
+shape_kind = 1
+box_size = Vector3(1.55, 0.48, 0.24)
+kick_impulse = 16.0
+min_exit_speed = 16.0
+base_color = Color(0.95, 0.52, 0.14, 1)
+
+[node name="RubberPadLeft" type="StaticBody3D" parent="PinballTable" unique_id=1930431768]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.45, 0.26, -0.5)
+script = ExtResource("2_m8msc")
+bumper_mode = 2
+shape_kind = 1
+box_size = Vector3(0.24, 0.46, 2.6)
+rubber_bounce = 0.94
+base_color = Color(0.18, 0.82, 0.58, 1)
+
+[node name="RubberPadRight" type="StaticBody3D" parent="PinballTable" unique_id=387790422]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.68, 0.26, -0.4)
+script = ExtResource("2_m8msc")
+bumper_mode = 2
+shape_kind = 1
+box_size = Vector3(0.24, 0.46, 2.4)
+rubber_bounce = 0.94
+base_color = Color(0.18, 0.82, 0.58, 1)
+
+[node name="LeftFlipper" type="AnimatableBody3D" parent="PinballTable" unique_id=2026315385]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.8, 0.24, 4.45)
+script = ExtResource("3_vqvx8")
+fallback_keycode = 65
+
+[node name="RightFlipper" type="AnimatableBody3D" parent="PinballTable" unique_id=64032478]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 0.24, 4.45)
+script = ExtResource("3_vqvx8")
+side = 1
+fallback_keycode = 68
+
+[node name="BallPlunger" type="AnimatableBody3D" parent="PinballTable" unique_id=2124471952]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.37, 0.24, 5.15)
+script = ExtResource("4_qsfgm")
+
+[node name="OverheadWireformRail" type="Path3D" parent="PinballTable" unique_id=1912824549]
+curve = SubResource("Curve3D_r5j3u")
+script = ExtResource("5_n2362")
+inner_radius = 0.28
+track_friction = 0.015
+track_color = Color(0.86, 0.9, 0.96, 1)
+
+[node name="SpiralGlassTube" type="Path3D" parent="PinballTable" unique_id=1895291732]
+curve = SubResource("Curve3D_nak1a")
+script = ExtResource("5_n2362")
+profile = 2
+inner_radius = 0.34
+track_friction = 0.01
+track_color = Color(0.35, 0.78, 1, 1)
+
+[node name="Pinball" type="RigidBody3D" parent="." unique_id=756584134]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.37, -0.7424295, 4.6471925)
+script = ExtResource("6_frxqx")
